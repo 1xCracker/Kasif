@@ -69,5 +69,15 @@ Kullanıcı modu çoğu oyun için yeterlidir. Kernel modu, `OpenProcess`'in eng
 - "Bilinmeyen başlangıç değeri" taraması belleğin anlık görüntüsünü RAM'de tutar .
 
 
+MIT License
 
+## Lisans ve kaynak
+
+- `src/` ve `tools/` altındaki kod bana aittir ve [MIT lisansı](LICENSE) ile dağıtılır.
+- `native/DBKKernel` klasörü, [Cheat Engine](https://github.com/cheat-engine/cheat-engine) projesinin
+  kernel sürücüsü kaynağının değiştirilmemiş bir kopyasıdır ve kendi orijinal lisans koşullarına tabidir.
+- Kaşif, Cheat Engine'in tasarımından ve kaynak kodundan esinlenmiştir. Arayüz ve çekirdek C# ile yeniden
+  yazılmıştır; bazı bölümler (sürücü iletişimi, Auto Assembler sözdizimi) doğrudan CE'nin Pascal kodundan
+  uyarlanmıştır.
+- Kaşif, Cheat Engine ile ilişkili ya da onun tarafından onaylanmış bir proje değildir.
 
