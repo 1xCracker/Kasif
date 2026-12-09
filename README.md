@@ -1,10 +1,6 @@
 # Kaşif
 
-.NET 10 + WPF ile yazılmış bellek inceleme ve düzenleme aracı. Cheat Engine'in açık kaynak kodundan yararlanır:
-Pascal (Lazarus) arayüz ve çekirdek C# ile yeniden yazıldı, kernel sürücüsü ise CE'nin C kaynağından derlenir.
-
-> Yalnızca tek oyunculu oyunlarda ve kendi programlarınızda kullanın. Online oyunlardaki anti-cheat sistemleri
-> bu tür araçları tespit eder ve hesabınız kapatılabilir.
+.NET 10 + WPF ile yazılmış bellek inceleme ve düzenleme aracı.
 
 ## Özellikler
 
@@ -19,7 +15,7 @@ Pascal (Lazarus) arayüz ve çekirdek C# ile yeniden yazıldı, kernel sürücü
 | Kod enjeksiyonu şablonu | `Disassembler.CreateInjectionTemplate` | "Code injection" şablonu |
 | Pointer tarayıcı + yeni adrese göre süzme | `Pointers/PointerScanner.cs` | `pointerscannerfrm.pas` |
 | "Bu adrese ne yazıyor / erişiyor", "bu komut çalışınca" (donanım breakpoint'leri) | `Debugging/HardwareBreakpointDebugger.cs` | `debughelper.pas` |
-| Lua konsolu (CE fonksiyon adlarıyla: `readInteger`, `writeFloat`, `autoAssemble`, `AOBScan`...) | `Scripting/LuaEngine.cs` | `LuaHandler.pas` (yerine MoonSharp) |
+| Lua konsolu ( `readInteger`, `writeFloat`, `autoAssemble`, `AOBScan`...) | `Scripting/LuaEngine.cs` | `LuaHandler.pas` (yerine MoonSharp) |
 | Kernel modu okuma/yazma | `Driver/KasifDriver.cs`, `Memory/KernelMemory.cs` | `dbk32/DBK32functions.pas` + `DBKKernel/` |
 
 ## Proje yapısı
@@ -64,17 +60,14 @@ Kullanıcı modu çoğu oyun için yeterlidir. Kernel modu, `OpenProcess`'in eng
    ```
 6. Kaşif'te **Çekirdek → Kaşif sürücüsünü yükle**.
 
-**Uyarı:** Kernel sürücüsündeki bir hata mavi ekrana yol açar. Önce bir sanal makinede deneyin. Sürücü, CE sürümüyle
-aynı `dbkversion` değerini (`2000027`) döner. Kaynakta değiştirirseniz `KasifDriver.ExpectedVersion` değerini de güncelleyin.
+**Uyarı:** Kernel sürücüsündeki bir hata mavi ekrana yol açar. Önce bir sanal makinede deneyin. Sürücü, 
+`dbkversion` değerini (`2000027`) döner. Kaynakta değiştirirseniz `KasifDriver.ExpectedVersion` değerini de güncelleyin.
 
 ## Bilinen sınırlar
 
 - Hata ayıklayıcı şimdilik yalnızca 64 bit hedefleri destekliyor.
-- "Bilinmeyen başlangıç değeri" taraması belleğin anlık görüntüsünü RAM'de tutar (CE diske yazar).
+- "Bilinmeyen başlangıç değeri" taraması belleğin anlık görüntüsünü RAM'de tutar .
 - Auto Assembler'da `{$lua}` blokları ve bazı az kullanılan yönergeler (`readmem`, `loadlibrary`...) yok.
-- CE'nin `.CT` tablo dosyaları doğrudan açılmıyor; Kaşif kendi JSON tabanlı `.kasif` biçimini kullanıyor.
 
-## Lisans notu
 
-Cheat Engine'in kaynak kodu kendi lisansıyla dağıtılır. Sürücüyü ya da ondan türetilmiş kodu dağıtmadan önce
-orijinal lisans koşullarını okuyun.
+
