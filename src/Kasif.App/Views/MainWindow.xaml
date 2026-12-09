@@ -1,0 +1,214 @@
+<Window x:Class="Kasif.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Kasif.App.ViewModels"
+        xmlns:views="clr-namespace:Kasif.App.Views"
+        Title="Kaşif" Height="820" Width="1180" MinHeight="560" MinWidth="900"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+    <Window.Resources>
+        <views:EnumDisplayConverter x:Key="EnumText" />
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Menü -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Dosya">
+                <MenuItem Header="Process _aç..." Click="OpenProcess_Click" InputGestureText="Ctrl+O" />
+                <Separator />
+                <MenuItem Header="Tablo _yükle..." Click="LoadTable_Click" />
+                <MenuItem Header="Tabloyu _kaydet..." Click="SaveTable_Click" InputGestureText="Ctrl+S" />
+                <Separator />
+                <MenuItem Header="Çı_kış" Click="Exit_Click" />
+            </MenuItem>
+            <MenuItem Header="_Araçlar">
+                <MenuItem Header="_Bellek görüntüleyici" Click="MemoryViewer_Click" InputGestureText="Ctrl+M" />
+                <MenuItem Header="_Auto Assembler" Click="AutoAssembler_Click" InputGestureText="Ctrl+A" />
+                <MenuItem Header="_Lua konsolu" Click="Lua_Click" InputGestureText="Ctrl+L" />
+                <MenuItem Header="_Pointer tarayıcı" Click="PointerScan_Click" />
+            </MenuItem>
+            <MenuItem Header="_Çekirdek">
+                <MenuItem Header="Kaşif sürücüsünü _yükle..." Click="LoadDriver_Click" />
+                <MenuItem Header="Sürücüyü _kaldır" Click="UnloadDriver_Click" />
+            </MenuItem>
+            <MenuItem Header="_Yardım">
+                <MenuItem Header="_Hakkında" Click="About_Click" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Durum çubuğu -->
+        <Border DockPanel.Dock="Bottom" Padding="10,4" BorderThickness="0,1,0,0" BorderBrush="#33FFFFFF">
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+        </Border>
+
+        <!-- Üst çubuk: process -->
+        <Border DockPanel.Dock="Top" Padding="10,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="Process seç" Click="OpenProcess_Click" Padding="14,6" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding ProcessTitle}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="10,0,10,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" MinHeight="200" />
+                <RowDefinition Height="6" />
+                <RowDefinition Height="2*" MinHeight="140" />
+            </Grid.RowDefinitions>
+
+            <!-- Sonuçlar + tarama paneli -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="330" />
+                </Grid.ColumnDefinitions>
+
+                <DockPanel Grid.Column="0">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <ProgressBar DockPanel.Dock="Right" Width="160" Height="6" Value="{Binding Progress}"
+                                     Visibility="{Binding IsScanning, Converter={StaticResource BoolVis}}" />
+                        <TextBlock x:Name="ResultCount" Text="{Binding ResultCountText}" Style="{StaticResource SectionTitle}" Margin="0" />
+                    </DockPanel>
+                    <DataGrid x:Name="ResultsGrid" ItemsSource="{Binding Results}" Style="{StaticResource MonoGrid}"
+                              MouseDoubleClick="ResultsGrid_DoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Adres" Binding="{Binding AddressText}" Width="2*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsStatic}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Değer" Binding="{Binding Value}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Changed}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Önceki" Binding="{Binding Previous}" Width="*" />
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Seçilenleri tabloya ekle" Click="AddSelectedResults_Click" />
+                                <MenuItem Header="Seçilenlerin değerini değiştir..." Click="ChangeResultValue_Click" />
+                                <Separator />
+                                <MenuItem Header="Bu adrese ne yazıyor?" Click="ResultWhatWrites_Click" />
+                                <MenuItem Header="Bu adrese ne erişiyor?" Click="ResultWhatAccesses_Click" />
+                                <MenuItem Header="Bu adres için pointer tara" Click="ResultPointerScan_Click" />
+                                <MenuItem Header="Bellek görüntüleyicide aç" Click="ResultMemoryView_Click" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+                </DockPanel>
+
+                <!-- Tarama paneli -->
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="70" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="FirstScanButton" Content="{Binding FirstScanText}" Command="{Binding FirstScanCommand}" IsEnabled="{Binding CanFirstScan}"
+                                    HorizontalAlignment="Stretch" Margin="0,0,4,0" Padding="0,7" />
+                            <Button x:Name="NextScanButton" Grid.Column="1" Content="Sonraki tarama" Command="{Binding NextScanCommand}" IsEnabled="{Binding CanNextScan}"
+                                    HorizontalAlignment="Stretch" Margin="2,0" Padding="0,7" />
+                            <Button Grid.Column="2" Content="İptal" Command="{Binding CancelScanCommand}" IsEnabled="{Binding IsScanning}"
+                                    HorizontalAlignment="Stretch" Margin="4,0,0,0" Padding="0,7" />
+                        </Grid>
+
+                        <TextBlock Text="Değer" Style="{StaticResource SectionTitle}" />
+                        <DockPanel Margin="0,0,0,8" IsEnabled="{Binding NeedsValue}">
+                            <CheckBox DockPanel.Dock="Right" Content="Hex" IsChecked="{Binding Hex}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <TextBox x:Name="ValueBox" Text="{Binding ScanValue, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Mono}" KeyDown="ScanValue_KeyDown" />
+                        </DockPanel>
+                        <TextBox Text="{Binding ScanValue2, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Mono}" Margin="0,0,0,8"
+                                 Visibility="{Binding NeedsSecondValue, Converter={StaticResource BoolVis}}" />
+
+                        <TextBlock Text="Tarama türü" Style="{StaticResource SectionTitle}" />
+                        <ComboBox ItemsSource="{Binding CompareOptions}" SelectedItem="{Binding SelectedCompare}" Margin="0,0,0,8">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <TextBlock Text="Değer türü" Style="{StaticResource SectionTitle}" />
+                        <ComboBox ItemsSource="{Binding ValueTypeList}" SelectedItem="{Binding SelectedType}" IsEnabled="{Binding IsTypeEditable}" Margin="0,0,0,14">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <TextBlock Text="Bellek seçenekleri" Style="{StaticResource SectionTitle}" />
+                        <CheckBox Content="Yalnızca yazılabilir bellek" IsChecked="{Binding WritableOnly}" IsEnabled="{Binding IsTypeEditable}" />
+                        <CheckBox Content="Hızlı tarama (hizalı)" IsChecked="{Binding FastScan}" IsEnabled="{Binding IsTypeEditable}" />
+                        <CheckBox Content="Eşlenmiş (mapped) belleği de tara" IsChecked="{Binding IncludeMapped}" IsEnabled="{Binding IsTypeEditable}" />
+
+                        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12">
+                            İpucu: Ondalık değerlerde virgül veya nokta kullanabilirsiniz. Yeşil adresler statiktir (modül içinde).
+                            Sonuca çift tıklayınca adres tabloya eklenir.
+                        </TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Height="6" Background="Transparent" />
+
+            <!-- Adres tablosu -->
+            <DockPanel Grid.Row="2">
+                <DockPanel DockPanel.Dock="Top" Margin="0,4,0,6">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Adres ekle" Click="AddAddress_Click" Padding="10,4" Margin="0,0,6,0" />
+                        <Button Content="Betik ekle" Click="AddScript_Click" Padding="10,4" />
+                    </StackPanel>
+                    <TextBlock Text="Adres tablosu" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
+                </DockPanel>
+                <DataGrid x:Name="EntriesGrid" ItemsSource="{Binding Entries}" Style="{StaticResource MonoGrid}"
+                          MouseDoubleClick="EntriesGrid_DoubleClick" KeyDown="EntriesGrid_KeyDown">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Etkin" Width="72">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Active, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="2*" FontFamily="Segoe UI" />
+                        <DataGridTextColumn Header="Adres" Binding="{Binding AddressExpression}" Width="2*" />
+                        <DataGridTextColumn Header="Tür" Binding="{Binding TypeText}" Width="*" FontFamily="Segoe UI" />
+                        <DataGridTextColumn Header="Değer" Binding="{Binding Value}" Width="*" />
+                    </DataGrid.Columns>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Değeri değiştir..." Click="EntryChangeValue_Click" />
+                            <MenuItem Header="Açıklamayı değiştir..." Click="EntryChangeDescription_Click" />
+                            <MenuItem Header="Adresi / türü düzenle..." Click="EntryEdit_Click" />
+                            <MenuItem Header="Betiği düzenle..." Click="EntryEditScript_Click" />
+                            <Separator />
+                            <MenuItem Header="Bu adrese ne yazıyor?" Click="EntryWhatWrites_Click" />
+                            <MenuItem Header="Bu adrese ne erişiyor?" Click="EntryWhatAccesses_Click" />
+                            <MenuItem Header="Bu adres için pointer tara" Click="EntryPointerScan_Click" />
+                            <MenuItem Header="Bellek görüntüleyicide aç" Click="EntryMemoryView_Click" />
+                            <Separator />
+                            <MenuItem Header="Sil" Click="EntryDelete_Click" InputGestureText="Del" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                </DataGrid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

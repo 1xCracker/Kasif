@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kasif.App/Kasif.App.csproj" />
+    <Project Path="src/Kasif.Core/Kasif.Core.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Kasif.Smoke/Kasif.Smoke.csproj" />
+    <Project Path="tools/Kasif.TestTarget/Kasif.TestTarget.csproj" />
+  </Folder>
+</Solution>

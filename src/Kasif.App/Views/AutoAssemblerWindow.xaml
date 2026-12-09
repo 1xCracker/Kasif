@@ -1,0 +1,22 @@
+<Window x:Class="Kasif.App.Views.AutoAssemblerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Auto Assembler" Height="640" Width="780" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="Açıklama:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="DescriptionBox" />
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Boş şablon" Width="100" Margin="0,0,6,0" Click="Template_Click" />
+                <Button Content="Kontrol et" Width="90" Margin="0,0,6,0" Click="Check_Click" />
+                <Button Content="Bir kez çalıştır" Width="120" Margin="0,0,6,0" Click="Execute_Click"
+                        ToolTip="[ENABLE] bölümünü tabloya eklemeden bir kez çalıştırır" />
+                <Button Content="Tabloya kaydet" Width="120" Click="Save_Click" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <TextBox x:Name="ScriptBox" Style="{StaticResource MonoBox}" />
+    </DockPanel>
+</Window>
