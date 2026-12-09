@@ -67,7 +67,7 @@ Kullanıcı modu çoğu oyun için yeterlidir. Kernel modu, `OpenProcess`'in eng
 
 - Hata ayıklayıcı şimdilik yalnızca 64 bit hedefleri destekliyor.
 - "Bilinmeyen başlangıç değeri" taraması belleğin anlık görüntüsünü RAM'de tutar .
-- Auto Assembler'da `{$lua}` blokları ve bazı az kullanılan yönergeler (`readmem`, `loadlibrary`...) yok.
+
 
 
 
